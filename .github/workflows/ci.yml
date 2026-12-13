@@ -19,6 +19,7 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: node --check frontend/app.js && node --check frontend/analytics.js && node tests/test_analytics.js
       - run: python -m marketsentinel build
+      - run: python -c 'import json; from pathlib import Path; from marketsentinel.artifacts import verify_model; p=Path("site"); m=json.loads((p/"model-manifest.json").read_text()); assert verify_model((p/"model-snapshot.json").read_bytes(),m,m["public_key"])'
       - run: python benchmarks/measure.py | tee site/benchmark.json
       - uses: actions/upload-artifact@v4
         with:

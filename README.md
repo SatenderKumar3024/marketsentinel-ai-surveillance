@@ -1,6 +1,6 @@
 <div align="center">
 
-# MarketSentinel
+# MarketSentinel · v1.2
 
 [![MarketSentinel — AI Market Surveillance and Financial Cybersecurity](docs/assets/hero.svg)](https://satenderkumar3024.github.io/marketsentinel-ai-surveillance/)
 
@@ -27,7 +27,7 @@
 | Integer-tick order book | Isolation Forest + boosting | Ed25519 event signatures |
 | Executed-trade candles and volume | Deterministic surveillance rules | SHA-256 hash-linked records |
 | Spread and depth imbalance | Validation-selected blend | Signed evidence checkpoint |
-| Replay and seek controls | Local feature reference effects | Incident review and export |
+| Replay and seek controls | Local feature effects + Shapley example | Incident review and export |
 
 **Try it now:** Open the [public dashboard](https://satenderkumar3024.github.io/marketsentinel-ai-surveillance/), choose an integrity-failure scenario, finish replay, inspect incidents, then verify the fixture and test a modified copy. Select unusual activity to examine model flags and open the model laboratory to compare detection methods.
 
@@ -49,7 +49,7 @@ Actual training and model inference are executed in Python. The validation set s
 
 [![Evidence preservation and investigation](docs/assets/evidence-chain.svg)](docs/assets/evidence-chain.svg)
 
-The controlled integrity scenario covers invalid signatures, unauthorized sources, sequence gaps and malformed payloads. Duplicates and simulated model service failures have separate scenarios. Browser verification checks the signed chain and displayed rows; the offline verifier can check exported fixtures with an independently pinned key. Analyst review history is local to the browser and is not a signed audit trail.
+The controlled integrity scenario covers invalid signatures, unauthorized sources, sequence gaps and malformed payloads. Duplicates and simulated model service failures have separate scenarios. Browser verification checks the signed chain and displayed rows; the offline verifier can check exported fixtures with an independently pinned key. Public analyst review history is local to the browser; optional local viewer/analyst tokens enable persistent SQLite case records. Model snapshots have a signed integrity manifest.
 
 [Threat model](docs/threat-model.md) · [Investigation walkthrough](docs/demo-storyboard.md)
 
@@ -66,7 +66,7 @@ The controlled integrity scenario covers invalid signatures, unauthorized source
 | High event count | Larger replay fixture |
 | Regime shift | Normal-labelled change in quantity distribution |
 
-GC-SIM, EQ-SIM and FX-SIM are fictional instruments. The application includes replay controls, event-derived OHLC/volume, depth, spread, imbalance, liquidity heatmap, account concentration treemap, score history, category distribution, account–incident graph, evidence verification, model evaluation and expandable architecture.
+GC-SIM, EQ-SIM and FX-SIM are fictional instruments. The application includes replay controls, event-derived OHLC/volume, depth, spread, imbalance, liquidity heatmap, account concentration treemap, score history, category distribution, account–incident graph, Sankey, Shapley waterfall, evidence hierarchy, feature shift, model evaluation and expandable architecture.
 
 ## 06 · Run locally or open the public demo
 
@@ -86,7 +86,13 @@ Open http://127.0.0.1:8000 for fresh local inference. For static replay run `pyt
 
 Verify exported fixture: `python -m marketsentinel.verify_export investigation.json`. Pin the independently obtained public key with `--trusted-key HEX` for stronger verification.
 
-## 07 · Repository navigation
+## 07 · Local investigation and model governance
+
+[![Governance architecture](docs/assets/governance.svg)](docs/assets/governance.svg)
+
+[Authenticated local casebook](docs/local-casebook.md) · [Final release specification](docs/release-specification.md). The public site requires no credentials. The optional local server uses separate viewer/analyst tokens, a persistent case database and operator-controlled trust-anchor export. Exact single-reference Shapley values are computed for one flagged example per detailed fixture. The model laboratory reports synthetic event metrics and episode recall. No real-market claims.
+
+## 08 · Repository navigation
 
 | Area | Source / documentation |
 |---|---|
@@ -99,7 +105,7 @@ Verify exported fixture: `python -m marketsentinel.verify_export investigation.j
 | Visual assets and system design | [docs/](docs/) |
 | Build and publication | [.github/workflows/](.github/workflows/) |
 
-## 08 · Engineering evidence & scope
+## 09 · Engineering evidence & scope
 
 [CI runs](https://github.com/SatenderKumar3024/marketsentinel-ai-surveillance/actions/workflows/ci.yml) execute regression tests, JavaScript checks, replay generation and measured benchmarks. [Benchmark protocol](docs/benchmark.md) explains latency and throughput boundaries. The [capability matrix](docs/capabilities.md) distinguishes implemented features from production-scale exclusions. Experimental targets are not guaranteed.
 
