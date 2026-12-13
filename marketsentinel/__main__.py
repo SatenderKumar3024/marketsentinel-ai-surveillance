@@ -24,6 +24,8 @@ def build(out, seed):
             "build_seconds":time.perf_counter()-started,"environment":platform.platform(),
             "python":platform.python_version(),"synthetic":True}
     (out/"data.json").write_text(json.dumps(data,separators=(",",":"),allow_nan=False),encoding="utf-8")
+    print("Held-out metrics:",json.dumps({k:v["metrics"] for k,v in data["evaluation"]["models"].items()}),flush=True)
+    print("Selected hybrid weights:",data["evaluation"]["weights"],flush=True)
     return detector
 
 def main():

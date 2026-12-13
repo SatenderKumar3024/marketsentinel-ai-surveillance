@@ -71,9 +71,11 @@ class LabTests(unittest.TestCase):
     def test_model_metrics(self):
         e=self.detector.evaluation()
         self.assertEqual(len(e["labels"]),3840)
+        self.assertAlmostEqual(sum(e["weights"]),1.0)
+        self.assertEqual(len(e["features"]),10)
         for name,m in e["models"].items():
             v=m["metrics"]
-            self.assertEqual(sum(v[k] for k in ("tp","tn","fp","fn")),960)
+            self.assertEqual(sum(v[k] for k in ("tp","tn","fp","fn")),3840)
             self.assertTrue(0<=v["average_precision"]<=1)
         v=metrics([0,1],[0,1],.5)
         self.assertEqual(v["f1"],1)

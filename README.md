@@ -66,7 +66,7 @@ The controlled integrity scenario covers invalid signatures, unauthorized source
 | High event count | Larger replay fixture |
 | Regime shift | Normal-labelled change in quantity distribution |
 
-GC-SIM, EQ-SIM and FX-SIM are fictional instruments. The application includes replay controls, event-derived OHLC/volume, depth, spread, imbalance, score history, category distribution, account–incident graph, evidence verification, model evaluation and expandable architecture.
+GC-SIM, EQ-SIM and FX-SIM are fictional instruments. The application includes replay controls, event-derived OHLC/volume, depth, spread, imbalance, liquidity heatmap, account concentration treemap, score history, category distribution, account–incident graph, evidence verification, model evaluation and expandable architecture.
 
 ## 06 · Run locally or open the public demo
 
