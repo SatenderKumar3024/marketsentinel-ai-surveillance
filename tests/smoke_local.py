@@ -49,6 +49,14 @@ def main():
                         time.sleep(.5)
                 else:
                     raise RuntimeError("local server not ready")
+                for path,host,expected in [("/release.json",f"127.0.0.1:{port}",200),("/release.json","untrusted.invalid",403),("/api/evidence",f"127.0.0.1:{port}",405)]:
+                    req=Request(base+path,headers={"Host":host},method="HEAD")
+                    try:
+                        with urlopen(req,timeout=8) as response:
+                            actual=response.status
+                    except HTTPError as error:
+                        actual=error.code
+                    assert actual==expected,(path,host,actual)
                 assert release["version"]=="1.2.0",release
                 status,data=request(base,"/data.json")
                 assert status==200
