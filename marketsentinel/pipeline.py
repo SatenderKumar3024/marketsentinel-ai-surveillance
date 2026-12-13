@@ -76,5 +76,5 @@ def run(detector, seed, instrument, scenario, n=120):
     assert verify(ledger.rows,checkpoint,key)
     return {"instrument":instrument,"tick":INSTRUMENTS[instrument][1],"scenario":scenario,
             "seed":seed,"rows":rows,"incidents":incidents,"ledger":ledger.rows,"checkpoint":checkpoint,
-            "trusted_checkpoint_key":key,"source_public_key":public(source.public_key()),
+            "trusted_checkpoint_key":key,"source_public_key":public(source),
             "threshold":float(detector.threshold)}
