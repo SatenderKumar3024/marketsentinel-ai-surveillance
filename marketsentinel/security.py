@@ -69,15 +69,16 @@ def verify(rows, checkpoint, trusted_key):
         prev = "0"*64
         for i, row in enumerate(rows):
             body = json.loads(row["body"])
-            if body["index"] != i or body["prev"] != prev or digest(row["body"]) != row["hash"]:
+            if type(body["index"]) is not int or body["index"] != i or body["prev"] != prev or digest(row["body"]) != row["hash"]:
                 return False
             prev = row["hash"]
-        if json.loads(checkpoint["body"]) != {"count":len(rows), "head":prev}:
+        payload = json.loads(checkpoint["body"])
+        if not isinstance(payload, dict) or type(payload.get("count")) is not int or payload != {"count":len(rows), "head":prev}:
             return False
         if checkpoint["public_key"] != trusted_key:
             return False
         Ed25519PublicKey.from_public_bytes(bytes.fromhex(trusted_key)).verify(
             bytes.fromhex(checkpoint["signature"]), checkpoint["body"].encode())
         return True
-    except (KeyError, TypeError, ValueError, InvalidSignature):
+    except (KeyError, TypeError, ValueError, InvalidSignature, AttributeError, IndexError, RecursionError):
         return False

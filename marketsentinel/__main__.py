@@ -107,6 +107,14 @@ def main():
                     self.reply({"status":"recorded"},201)
                 except (ValueError,KeyError,TypeError,PermissionError):
                     self.reply({"error":"invalid review"},400)
+            def do_HEAD(self):
+                if not self.allowed_host():
+                    self.send_error(403, "Invalid host")
+                    return
+                if urlsplit(self.path).path.startswith("/api/"):
+                    self.send_error(405, "HEAD not supported for API routes")
+                    return
+                return super().do_HEAD()
             def do_GET(self):
                 if not self.allowed_host():
                     self.reply({"error":"invalid host"},403)
