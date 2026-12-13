@@ -44,7 +44,7 @@ class Detector:
         self.lo, self.hi = np.quantile(raw,[.05,.95])
         self.reference = np.median(x[y==0],axis=0)
         scores = self.scores(vx)["hybrid"]
-        self.threshold = max(np.linspace(.2,.9,29), key=lambda t: metrics(vy,scores,t)["f1"])
+        self.threshold = float(max(np.linspace(.2,.9,29), key=lambda t: metrics(vy,scores,t)["f1"]))
 
     def scores(self,x):
         x = np.atleast_2d(np.asarray(x,dtype=float))

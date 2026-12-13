@@ -38,12 +38,12 @@ def run(detector, seed, instrument, scenario, n=120):
         latency = (perf_counter_ns()-start)/1e6
         levels = book.levels()
         b,a = levels["BUY"],levels["SELL"]
-        alert = status != "OK" or (score is not None and score >= detector.threshold)
+        alert = bool(status != "OK" or (score is not None and score >= detector.threshold))
         row = dict(id=len(rows)+1,event=e,status=status,label=label,score=score,components=components,
                    features=features,indicators=indicators,explanation=explanation,latency_ms=latency,
                    alert=alert,levels=levels,spread=a[0][0]-b[0][0] if a and b else None,
                    mid=(a[0][0]+b[0][0])/2 if a and b else None,version=VERSION)
-        row["evidence"] = ledger.append({"packet":packet,"decision":{k:row[k] for k in ("id","status","score","indicators","alert","version")}})
+        row["evidence"] = ledger.append({"packet":packet,"display":row})
         rows.append(row)
         if alert:
             # Group contiguous alerts for same account and category within five accepted sequence units.

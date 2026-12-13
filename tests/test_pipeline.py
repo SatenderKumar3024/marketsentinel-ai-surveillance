@@ -1,4 +1,4 @@
-import unittest, copy
+import unittest, copy, json
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from marketsentinel.exchange import generate, Book, SCENARIOS
 from marketsentinel.security import Ledger, verify, public, Ingest, signed
@@ -50,6 +50,8 @@ class LabTests(unittest.TestCase):
                 x=run(self.detector,123,"GC-SIM",s,100)
                 self.assertTrue(verify(x["ledger"],x["checkpoint"],x["trusted_checkpoint_key"]))
                 self.assertEqual(len(x["rows"]),len(x["ledger"]))
+                for row,evidence in zip(x["rows"],x["ledger"]):
+                    self.assertEqual(json.loads(evidence["body"])["record"]["display"],{k:v for k,v in row.items() if k!="evidence"})
                 status={r["status"] for r in x["rows"]}
                 if s=="integrity":
                     self.assertTrue({"INVALID_SIGNATURE","UNAUTHORIZED_SOURCE","SEQUENCE_GAP","MALFORMED"}<=status)
