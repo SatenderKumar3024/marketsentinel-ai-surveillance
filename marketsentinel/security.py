@@ -24,6 +24,8 @@ class Ingest:
         self.expected = 1
 
     def validate(self, packet):
+        if not isinstance(packet,dict):
+            return "MALFORMED"
         e = packet.get("event")
         fields = {"seq","instrument","source","kind","qty","time_ms","order","account","side","price"}
         if not isinstance(e, dict) or set(e) != fields:

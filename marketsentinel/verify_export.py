@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from .security import verify
+from .incidents import correlate
 
 def verify_fixture(fixture, trusted_key=None):
     try:
@@ -14,7 +15,9 @@ def verify_fixture(fixture, trusted_key=None):
             display=json.loads(record["body"])["record"]["display"]
             if row.get("evidence")!=i or display!={k:v for k,v in row.items() if k!="evidence"}:
                 return False
-        return True
+        if any(r['event']['instrument']!=fixture['instrument'] for r in rows):
+            return False
+        return fixture['incidents']==correlate(rows,fixture['instrument'])
     except (KeyError,TypeError,ValueError):
         return False
 

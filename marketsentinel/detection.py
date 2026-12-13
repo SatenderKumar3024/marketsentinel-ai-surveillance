@@ -1,7 +1,7 @@
 """Hybrid models trained only on independent synthetic sessions."""
 import numpy as np
 from sklearn.ensemble import IsolationForest, GradientBoostingClassifier
-from sklearn.metrics import average_precision_score, precision_recall_curve, confusion_matrix
+from sklearn.metrics import average_precision_score, precision_recall_curve, confusion_matrix, auc
 from .exchange import generate, feature_rows
 
 FEATURES = ["event quantity", "recent account cancel fraction", "recent account activity count",
@@ -46,6 +46,7 @@ class Detector:
         raw = -self.forest.score_samples(vx)
         self.lo, self.hi = np.quantile(raw,[.05,.95])
         self.reference = np.median(x[y==0],axis=0)
+        self.reference_iqr = np.quantile(x[y==0],.75,axis=0)-np.quantile(x[y==0],.25,axis=0)
         self.weights = (.3,.5,.2)
         parts = self.scores(vx)
         candidates = ((.3,.5,.2),(.15,.75,.1),(.1,.85,.05),(.2,.6,.2),(0.,1.,0.))
@@ -75,6 +76,25 @@ class Detector:
         return [dict(feature=name,value=float(x[i]),reference=float(self.reference[i]),
                      effect=float(baseline-alt)) for i,(name,alt) in enumerate(zip(FEATURES,self.scores(variants)["hybrid"]))]
 
+    def episode_metrics(self, score, threshold):
+        total=detected=0
+        for start in range(0,len(self.test_y),240):
+            active=False
+            hit=False
+            for i in range(start,min(start+240,len(self.test_y))):
+                if self.test_y[i]:
+                    if not active:
+                        total+=1
+                        active=True
+                        hit=False
+                    hit=hit or score[i]>=threshold
+                elif active:
+                    detected+=int(hit)
+                    active=False
+            if active:
+                detected+=int(hit)
+        return {"episodes":total,"detected":detected,"recall":detected/max(1,total)}
+
     def evaluation(self):
         y = self.test_y
         scores = self.scores(self.test_x)
@@ -82,8 +102,8 @@ class Detector:
         for name,s in scores.items():
             t = self.threshold if name=="hybrid" else .5
             p, r, _ = precision_recall_curve(y,s)
-            result[name] = {"metrics":metrics(y,s,t),"pr":[[float(a),float(b)] for a,b in zip(r,p)],
+            result[name] = {"metrics":dict(metrics(y,s,t),pr_auc=float(auc(r,p))),"episodes":self.episode_metrics(s,t),"pr":[[float(a),float(b)] for a,b in zip(r,p)],
                             "scores":s.tolist()}
         return {"labels":y.tolist(),"models":result,"threshold":float(self.threshold),
                 "partition_sizes":self.partition_sizes,"weights":list(self.weights),
-                "version":VERSION,"features":FEATURES}
+                "version":VERSION,"features":FEATURES,"reference":self.reference.tolist(),"reference_iqr":self.reference_iqr.tolist()}
