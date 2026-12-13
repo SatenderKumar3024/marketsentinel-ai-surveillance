@@ -5,13 +5,16 @@ from sklearn.metrics import average_precision_score, precision_recall_curve, con
 from .exchange import generate, feature_rows
 
 FEATURES = ["event quantity", "recent account cancel fraction", "recent account activity count",
-            "absolute depth imbalance", "spread in ticks", "recent account execution fraction"]
-VERSION = "hybrid-1"
+            "absolute depth imbalance", "spread in ticks", "recent account execution fraction",
+            "last five account event count", "sequence gap to prior account event",
+            "recent mean account event quantity", "recent account add fraction"]
+VERSION = "hybrid-2"
 
 def partition(seed, size=240):
     out = []
-    for j, scenario in enumerate(("normal","unusual_activity","account_link","regime_shift")):
-        out.extend(feature_rows(generate(seed+j, size, scenario=scenario)))
+    for session in range(4):
+        for j, scenario in enumerate(("normal","unusual_activity","account_link","regime_shift")):
+            out.extend(feature_rows(generate(seed+session*10+j, size, scenario=scenario)))
     x, y = zip(*out)
     return np.asarray(x, dtype=float), np.asarray(y, dtype=int)
 
@@ -38,20 +41,30 @@ class Detector:
         x, y = partition(seed)
         vx, vy = partition(seed+1000)
         self.test_x, self.test_y = partition(seed+2000)
-        self.forest = IsolationForest(n_estimators=64, random_state=seed, n_jobs=1).fit(x[y==0])
-        self.boost = GradientBoostingClassifier(n_estimators=80, max_depth=2, random_state=seed).fit(x,y)
+        self.forest = IsolationForest(n_estimators=48, random_state=seed, n_jobs=1).fit(x[y==0])
+        self.boost = GradientBoostingClassifier(n_estimators=120, max_depth=3, random_state=seed).fit(x,y)
         raw = -self.forest.score_samples(vx)
         self.lo, self.hi = np.quantile(raw,[.05,.95])
         self.reference = np.median(x[y==0],axis=0)
-        scores = self.scores(vx)["hybrid"]
-        self.threshold = float(max(np.linspace(.2,.9,29), key=lambda t: metrics(vy,scores,t)["f1"]))
+        self.weights = (.3,.5,.2)
+        parts = self.scores(vx)
+        candidates = ((.3,.5,.2),(.15,.75,.1),(.1,.85,.05),(.2,.6,.2),(0.,1.,0.))
+        best=(-1.,self.weights,.5)
+        for weights in candidates:
+            scores=sum(w*parts[k] for w,k in zip(weights,("isolation","boosting","rules")))
+            for t in np.linspace(.10,.95,35):
+                f=metrics(vy,scores,t)["f1"]
+                if f>best[0]:
+                    best=(f,weights,float(t))
+        _,self.weights,self.threshold=best
+        self.partition_sizes={"train":len(y),"validation":len(vy),"test":len(self.test_y)}
 
     def scores(self,x):
         x = np.atleast_2d(np.asarray(x,dtype=float))
         iso = np.clip((-self.forest.score_samples(x)-self.lo)/max(1e-9,self.hi-self.lo),0,1)
         gb = self.boost.predict_proba(x)[:,1]
         rule = rules(x).any(axis=1).astype(float)
-        return {"isolation":iso, "boosting":gb, "rules":rule, "hybrid":.3*iso+.5*gb+.2*rule}
+        return {"isolation":iso, "boosting":gb, "rules":rule, "hybrid":self.weights[0]*iso+self.weights[1]*gb+self.weights[2]*rule}
 
     def explain(self,x):
         # Reference substitution effects on the actual hybrid output, NOT SHAP.
@@ -72,5 +85,5 @@ class Detector:
             result[name] = {"metrics":metrics(y,s,t),"pr":[[float(a),float(b)] for a,b in zip(r,p)],
                             "scores":s.tolist()}
         return {"labels":y.tolist(),"models":result,"threshold":float(self.threshold),
-                "partition_sizes":{"train":960,"validation":960,"test":960},
+                "partition_sizes":self.partition_sizes,"weights":list(self.weights),
                 "version":VERSION,"features":FEATURES}

@@ -4,6 +4,7 @@ from marketsentinel.exchange import generate, Book, SCENARIOS
 from marketsentinel.security import Ledger, verify, public, Ingest, signed
 from marketsentinel.detection import Detector, metrics
 from marketsentinel.pipeline import run
+from marketsentinel.verify_export import verify_fixture
 
 class LabTests(unittest.TestCase):
     @classmethod
@@ -50,6 +51,10 @@ class LabTests(unittest.TestCase):
                 x=run(self.detector,123,"GC-SIM",s,100)
                 self.assertTrue(verify(x["ledger"],x["checkpoint"],x["trusted_checkpoint_key"]))
                 self.assertEqual(len(x["rows"]),len(x["ledger"]))
+                self.assertTrue(verify_fixture(x))
+                modified=copy.deepcopy(x)
+                modified["rows"][0]["status"]="ALTERED"
+                self.assertFalse(verify_fixture(modified))
                 for row,evidence in zip(x["rows"],x["ledger"]):
                     self.assertEqual(json.loads(evidence["body"])["record"]["display"],{k:v for k,v in row.items() if k!="evidence"})
                 status={r["status"] for r in x["rows"]}
@@ -65,7 +70,7 @@ class LabTests(unittest.TestCase):
 
     def test_model_metrics(self):
         e=self.detector.evaluation()
-        self.assertEqual(len(e["labels"]),960)
+        self.assertEqual(len(e["labels"]),3840)
         for name,m in e["models"].items():
             v=m["metrics"]
             self.assertEqual(sum(v[k] for k in ("tp","tn","fp","fn")),960)

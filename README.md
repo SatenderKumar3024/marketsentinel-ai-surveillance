@@ -2,92 +2,107 @@
 
 # MarketSentinel
 
-### AI Market Surveillance · Financial Cybersecurity · Quantitative Intelligence
+[![MarketSentinel — AI Market Surveillance and Financial Cybersecurity](docs/assets/hero.svg)](https://satenderkumar3024.github.io/marketsentinel-ai-surveillance/)
 
-**An executable synthetic trading-security laboratory — from signed market events to explainable investigation.**
+**An executable financial-security laboratory: from signed synthetic orders to machine-learning alerts, cryptographic evidence and human investigation.**
 
-[![Verification](https://github.com/SatenderKumar3024/marketsentinel-ai-surveillance/actions/workflows/ci.yml/badge.svg)](https://github.com/SatenderKumar3024/marketsentinel-ai-surveillance/actions/workflows/ci.yml)
-![Python 3.11–3.12](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB)
-![Synthetic only](https://img.shields.io/badge/Data-Synthetic-0D9488)
-![Models](https://img.shields.io/badge/ML-Isolation%20Forest%20%2B%20Gradient%20Boosting-7C3AED)
+[![Launch interactive lab](https://img.shields.io/badge/Launch-Interactive%20Lab-0D9488?style=for-the-badge)](https://satenderkumar3024.github.io/marketsentinel-ai-surveillance/)
+[![CI](https://github.com/SatenderKumar3024/marketsentinel-ai-surveillance/actions/workflows/ci.yml/badge.svg)](https://github.com/SatenderKumar3024/marketsentinel-ai-surveillance/actions/workflows/ci.yml)
+[![Pages](https://github.com/SatenderKumar3024/marketsentinel-ai-surveillance/actions/workflows/pages.yml/badge.svg)](https://github.com/SatenderKumar3024/marketsentinel-ai-surveillance/actions/workflows/pages.yml)
+![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB)
+![Scope](https://img.shields.io/badge/Data-Synthetic-0D9488)
 
-[Architecture](docs/architecture.md) · [Model card](docs/model-card.md) · [Threat model](docs/threat-model.md) · [Dataset](docs/dataset.md) · [Benchmark](docs/benchmark.md) · [Demo walkthrough](docs/demo-storyboard.md)
+[Live application](https://satenderkumar3024.github.io/marketsentinel-ai-surveillance/) · [Architecture](docs/architecture.md) · [Model card](docs/model-card.md) · [Threat model](docs/threat-model.md) · [Coverage matrix](docs/capabilities.md) · [Benchmark](docs/benchmark.md)
 
 </div>
 
-> **Research portfolio, not a live surveillance or trading service.** Every quote, account and abnormal condition is synthetic. Scores are not calibrated probabilities or proof of manipulation. No broker connectivity or production compliance claim.
+> **Synthetic research portfolio.** No live trading, real client identities, market-feed connection or finding of misconduct. Model scores are not calibrated probabilities.
 
-[![MarketSentinel architecture](docs/assets/architecture.svg)](docs/assets/architecture.svg)
+## 01 · Intelligence command centre
 
-## 01 · Why MarketSentinel?
+[![Intelligence capability map](docs/assets/intelligence-map.svg)](https://satenderkumar3024.github.io/marketsentinel-ai-surveillance/)
 
-Electronic market surveillance combines microstructure reconstruction, trustworthy event processing, statistical anomaly detection and human review. MarketSentinel connects these disciplines in a reproducible local lab instead of disconnected dashboard mockups.
+| Market intelligence | Detection intelligence | Evidence intelligence |
+|---|---|---|
+| Integer-tick order book | Isolation Forest + boosting | Ed25519 event signatures |
+| Executed-trade candles and volume | Deterministic surveillance rules | SHA-256 hash-linked records |
+| Spread and depth imbalance | Validation-selected blend | Signed evidence checkpoint |
+| Replay and seek controls | Local feature reference effects | Incident review and export |
 
-## 02 · Run the application
+**Try it now:** Open the [public dashboard](https://satenderkumar3024.github.io/marketsentinel-ai-surveillance/), choose an integrity-failure scenario, finish replay, inspect incidents, then verify the fixture and test a modified copy. Select unusual activity to examine model flags and open the model laboratory to compare detection methods.
 
-Python 3.11 or 3.12:
+## 02 · End-to-end architecture
+
+[![System architecture](docs/assets/architecture.svg)](docs/assets/architecture.svg)
+
+[Detailed component responsibilities, interfaces and trust boundaries](docs/architecture.md).
+
+## 03 · AI and quantitative detection
+
+[![Hybrid model and validation flow](docs/assets/detection-flow.svg)](docs/assets/detection-flow.svg)
+
+Actual training and model inference are executed in Python. The validation set selects blend weights and alert threshold from documented candidates. Each of the three partitions has 3,840 independently seeded synthetic event rows. Actual metrics and selected weights appear in the deployed application. No prewritten accuracy figures.
+
+[Model card](docs/model-card.md) · [Dataset provenance](docs/dataset.md)
+
+## 04 · Cybersecurity and evidence engineering
+
+[![Evidence preservation and investigation](docs/assets/evidence-chain.svg)](docs/assets/evidence-chain.svg)
+
+The controlled integrity scenario covers invalid signatures, unauthorized sources, sequence gaps and malformed payloads. Duplicates and simulated model service failures have separate scenarios. Browser verification checks the signed chain and displayed rows; the offline verifier can check exported fixtures with an independently pinned key. Analyst review history is local to the browser and is not a signed audit trail.
+
+[Threat model](docs/threat-model.md) · [Investigation walkthrough](docs/demo-storyboard.md)
+
+## 05 · Simulation and analytics
+
+| Scenario | Observable test |
+|---|---|
+| Normal market | Baseline event processing |
+| Unusual activity | Model and rule indicators |
+| Account concentration | Account activity features and linked incidents |
+| Duplicate | Replayed sequence rejected |
+| Integrity failures | Four controlled source/signature/sequence/schema cases |
+| Model service failure | Explicit unavailable score |
+| High event count | Larger replay fixture |
+| Regime shift | Normal-labelled change in quantity distribution |
+
+GC-SIM, EQ-SIM and FX-SIM are fictional instruments. The application includes replay controls, event-derived OHLC/volume, depth, spread, imbalance, score history, category distribution, account–incident graph, evidence verification, model evaluation and expandable architecture.
+
+## 06 · Run locally or open the public demo
+
+[![Deployment and reproducibility](docs/assets/deployment.svg)](docs/assets/deployment.svg)
 
 ~~~bash
 git clone https://github.com/SatenderKumar3024/marketsentinel-ai-surveillance.git
 cd marketsentinel-ai-surveillance
 python -m venv .venv
-# Activate the virtual environment using your shell.
+# Activate the virtual environment for your shell.
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 python -m marketsentinel serve
 ~~~
 
-Open **http://127.0.0.1:8000**. The initial build trains the models and generates replay data. The local server can also execute fresh seeded inference from the interface.
+Open http://127.0.0.1:8000 for fresh local inference. For static replay run `python -m marketsentinel build`, then `python -m http.server 8000 --bind 127.0.0.1 --directory site`. Docker: `docker compose up --build` (static replay).
 
-For static replay: `python -m marketsentinel build`, then serve the generated site with `python -m http.server 8000 --bind 127.0.0.1 --directory site`. Docker: `docker compose up --build` (static replay).
+Verify exported fixture: `python -m marketsentinel.verify_export investigation.json`. Pin the independently obtained public key with `--trusted-key HEX` for stronger verification.
 
-GitHub Actions generates replay artifacts on successful verification runs. A Pages workflow publishes the static replay if Pages is configured. GitHub Pages does not run the Python API.
+## 07 · Repository navigation
 
-## 03 · Intelligence modules
-
-| Layer | Executable behaviour |
+| Area | Source / documentation |
 |---|---|
-| Market intelligence | Reproducible orders, modifications, cancels, referenced executions; integer-tick order-book depth |
-| Data security | Ed25519 producer verification, strict schema, duplicate and sequence-gap rejection |
-| AI detection | Trained Isolation Forest and gradient boosting, rule engine, validation-selected hybrid threshold |
-| Explainability | Reference substitution effects and observable triggered indicators |
-| Incident response | Account/category correlation, event-linked evidence, analyst disposition and export |
-| Evidence integrity | SHA-256 linked records, separately signed checkpoint, tamper test |
-| Model laboratory | Held-out precision, recall, F1, average precision, confusion matrix and threshold exploration |
-| Performance | Measured path latency and reproducible throughput benchmark |
+| Market simulator and order book | [exchange.py](marketsentinel/exchange.py) |
+| Cryptographic ingestion | [security.py](marketsentinel/security.py) |
+| Feature-based model inference | [detection.py](marketsentinel/detection.py) |
+| Processing and incident correlation | [pipeline.py](marketsentinel/pipeline.py) |
+| Browser interface and analytics | [frontend/](frontend/) |
+| Verification and benchmarks | [tests/](tests/) · [benchmarks/](benchmarks/) |
+| Visual assets and system design | [docs/](docs/) |
+| Build and publication | [.github/workflows/](.github/workflows/) |
 
-## 04 · Interactive command centre
+## 08 · Engineering evidence & scope
 
-Seven functional sections: simulation overview, order book, detection pipeline, investigation, data integrity, model laboratory and architecture. Select one of eight defensive fixture scenarios, three synthetic instruments, then play, pause, step or replay. The score chart is derived from actual recorded inference. The browser verifies fixture hashes and, when supported, Ed25519 signatures.
-
-## 05 · Hybrid scoring
-
-`score = 0.30 × normalized isolation + 0.50 × boosting score + 0.20 × rule flag`
-
-Train/validation/test use disjoint seeded sessions (960 events each). Threshold selection uses validation only. The held-out laboratory compares the detectors and computes metrics from predictions. No prewritten accuracy numbers or benchmark claims.
-
-## 06 · Repository map
-
-~~~text
-marketsentinel-ai-surveillance/
-├── marketsentinel/    # exchange, ingestion, models, pipeline, server
-├── frontend/         # dashboard, replay, visual architecture
-├── tests/            # functional regression suite
-├── benchmarks/       # measured local performance
-├── docs/             # architecture, evidence, model & dataset documentation
-├── .github/workflows/# CI and static deployment
-├── Dockerfile
-└── docker-compose.yml
-~~~
-
-## 07 · Boundaries that matter
-
-The lab is not a full matching engine or live surveillance service. It has no external feeds, real-world manipulation strategies, real identities, production authentication/RBAC, durable analyst case store, SHAP or empirical real-market validation. The static site replays backend-generated inference; only the local server supports fresh inference. The independently signed checkpoint is not independent external storage. See the [threat model](docs/threat-model.md) and [model card](docs/model-card.md).
-
-## 08 · Engineering verification
-
-Run the automated tests and [benchmark protocol](docs/benchmark.md). CI status reflects executed checks, not a production certification.
+[CI runs](https://github.com/SatenderKumar3024/marketsentinel-ai-surveillance/actions/workflows/ci.yml) execute regression tests, JavaScript checks, replay generation and measured benchmarks. [Benchmark protocol](docs/benchmark.md) explains latency and throughput boundaries. The [capability matrix](docs/capabilities.md) distinguishes implemented features from production-scale exclusions. Experimental targets are not guaranteed.
 
 **Author: Satender Kumar** · Cybersecurity × AI × Quantitative Trading
 
-If this research lab is useful, consider starring the repository or contributing reproducible improvements.
+If this project is useful, star the repository or contribute reproducible improvements.

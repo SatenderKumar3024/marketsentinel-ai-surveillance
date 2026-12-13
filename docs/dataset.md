@@ -7,3 +7,6 @@ Events contain sequence, synthetic time (100 ms increments), source, instrument,
 Eight test scenarios: normal, unusual activity, concentrated synthetic accounts, duplicate, invalid integrity/source/sequence/schema, simulated model failure, higher event count, and regime shift. The labelled target represents injected unusual conditions only, not intent. Security faults are separate from the ML target. Regime shift is intentionally normal-labelled.
 
 Seeded event generation and trained scores reproduce within pinned numerical environment. Cryptographic keys are freshly generated and durations vary. No private key is exported. The build outputs a self-contained replay dataset with generated metrics and evidence checkpoints.
+
+## Expanded evaluation
+Each model partition contains 16 independent sessions of 240 events (3,840 rows). Training, validation and test seeds are disjoint. The same synthetic generator family is intentionally shared; this is not proof of external market generalization.

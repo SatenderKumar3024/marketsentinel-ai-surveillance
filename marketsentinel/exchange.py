@@ -56,7 +56,11 @@ class Book:
         return [float(e["qty"]), sum(x["kind"] == "CANCEL" for x in related) / max(1, n),
                 float(n), abs(bq-aq)/max(1, bq+aq),
                 float(a[0][0]-b[0][0]) if a and b else 0.,
-                sum(x["kind"] == "TRADE" for x in related)/max(1,n)]
+                sum(x["kind"] == "TRADE" for x in related)/max(1,n),
+                float(sum(x["account"]==e["account"] for x in list(history)[-5:])),
+                float(e["seq"]-related[-2]["seq"]) if n>=2 else 31.,
+                float(sum(x["qty"] for x in related))/max(1,n),
+                float(sum(x["kind"]=="ADD" for x in related))/max(1,n)]
 
 def generate(seed, n, instrument="GC-SIM", scenario="normal"):
     """Orders are non-crossing; executions consume referenced resting quantity.

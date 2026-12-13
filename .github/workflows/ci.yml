@@ -17,7 +17,7 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m compileall -q marketsentinel tests
       - run: python -m unittest discover -s tests -v
-      - run: node --check frontend/app.js
+      - run: node --check frontend/app.js && node --check frontend/analytics.js && node tests/test_analytics.js
       - run: python -m marketsentinel build
       - run: python benchmarks/measure.py | tee site/benchmark.json
       - uses: actions/upload-artifact@v4

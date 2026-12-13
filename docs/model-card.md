@@ -1,17 +1,13 @@
-# Model card · hybrid-1
+# Model card · hybrid-2
 
-**Purpose:** demonstrate explainable detection on synthetic market events, not detect actual wrongdoing.
+Synthetic event classification, never proof of manipulation. The model uses ten causal-at-event-time features: quantity, recent account cancellation fraction, recent account activity count, absolute depth imbalance, spread in ticks, recent account execution fraction, account activity in last five events, sequence gap to prior account event, recent mean account event quantity and recent account add fraction. All windows include only accepted past/current events. No scenario label or future field enters the feature vector.
 
-- Isolation Forest: 64 trees, fit on normal training rows; negative score samples scaled using validation 5th/95th percentiles, clipped to [0,1].
-- GradientBoostingClassifier: 80 trees, depth 2, supervised binary injected-condition target.
-- Rules: four deterministic observable indicators. Output is 1 if any fires.
-- Hybrid score = 0.30 isolation + 0.50 boosting + 0.20 rules. These are design weights, not probabilities or calibrated risk.
-- Threshold selected by maximum validation F1 over 29 values from 0.2 to 0.9. Test scores never select the release threshold. Slider is explicitly exploratory.
+Isolation Forest (48 trees) is fit on normal training rows. Gradient boosting (120 trees, depth 3) is trained on injected-condition labels. Four transparent deterministic indicators remain a baseline. The validation set scales the forest scores using the 5th and 95th percentiles and selects weights from five predefined candidate blends (including a boosting-only baseline) and threshold from 35 values between 0.10 and 0.95 by maximum validation F1. Test data is used for evaluation only. The chosen weights are published by the actual build.
 
-Separate seeded sessions represent train, validation and test batches (960 events each). Each batch resets book and account history for each scenario. Seeds are disjoint; synthetic event time restarts per session. No random row-level split. The synthetic generator family is shared and can be learned; no external validity or true chronological market generalization is claimed.
+Train/validation/test each contain 3,840 events across 16 independently seeded sessions (four per scenario). Separate seeds, reset book and account history, no random row split. Synthetic event time resets per session; no external or chronological real-market generalization is claimed.
 
-Six features: event quantity, recent account cancellation fraction, recent account activity count, absolute depth imbalance, spread in ticks, recent account execution fraction. Window is the last 30 accepted events, including current event. No future data or scenario labels in features. Feature reference effects substitute one feature with the training-normal median; not SHAP and not causal.
+Reference substitution changes one feature to the training-normal median and measures actual hybrid-score change. This is not SHAP, causal attribution or an additive decomposition. The model laboratory reports precision, recall, F1, FPR, confusion matrix and average precision; all are event-level on held-out synthetic data. The slider changes exploratory test thresholds without fitting.
 
-Metrics: precision, recall, F1, FPR, confusion matrix and average precision (non-interpolated summary of PR curve). These are **event-level** on held-out synthetic sessions. No incident-level precision, actual market accuracy, legal compliance, calibrated probability, drift guarantee or performance target is asserted.
+The generator family is shared and can be learned. No calibrated probabilities, real-market validation, incident-level recall guarantee, regulatory compliance or guaranteed target achievement. See [dataset](dataset.md) and [benchmark](benchmark.md).
 
-References: [Isolation Forest API](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html), [Gradient boosting API](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.GradientBoostingClassifier.html), [average precision API](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html).
+References: [Isolation Forest](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html), [Gradient boosting](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.GradientBoostingClassifier.html), [average precision](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html).
