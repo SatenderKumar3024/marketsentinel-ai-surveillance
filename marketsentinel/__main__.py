@@ -112,13 +112,13 @@ def main():
                     self.reply({"error":"invalid host"},403)
                     return
                 url=urlsplit(self.path)
-                if url.path in ("/api/evidence","/api/reviews","/api/audit"):
+                if url.path in ("/api/evidence","/api/reviews","/api/audit","/api/fixtures"):
                     role=self.role()
                     if not role:
                         return
                     try:
                         head=parse_qs(url.query).get("head",[""])[0]
-                        result=store.fixture(head,role) if url.path=="/api/evidence" else store.reviews(head,role) if url.path=="/api/reviews" else store.audit_rows()
+                        result=store.fixture(head,role) if url.path=="/api/evidence" else store.reviews(head,role) if url.path=="/api/reviews" else store.list_fixtures(role) if url.path=="/api/fixtures" else store.audit_rows()
                         self.reply(result)
                     except KeyError:
                         self.reply({"error":"unknown fixture"},404)

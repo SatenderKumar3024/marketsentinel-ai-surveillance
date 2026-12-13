@@ -38,3 +38,16 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verify published release identity
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for attempt in {1..12}; do
+            if curl -fsS -H 'Cache-Control: no-cache' "${PAGE_URL%/}/release.json?commit=$GITHUB_SHA" -o /tmp/marketsentinel-release.json && python -c 'import json,os; from pathlib import Path; r=json.loads(Path("/tmp/marketsentinel-release.json").read_text()); assert r["version"]=="1.2.0" and r["commit"]==os.environ["GITHUB_SHA"]; print("Published release verified:",r)'; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Public release identity could not be confirmed"
+          exit 1

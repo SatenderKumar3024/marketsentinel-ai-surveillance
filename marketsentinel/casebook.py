@@ -39,6 +39,14 @@ class CaseBook:
         with self.db:
             self.db.execute("INSERT OR IGNORE INTO fixtures VALUES(?,?)",(head,canonical(fixture)))
         return head
+    def list_fixtures(self,role):
+        result=[]
+        for head,body in self.db.execute("SELECT head,body FROM fixtures ORDER BY rowid DESC"):
+            fixture=json.loads(body)
+            result.append({"head":head,"instrument":fixture["instrument"],"scenario":fixture["scenario"],"seed":fixture["seed"],"incident_count":len(fixture["incidents"])})
+        with self.db:
+            self.audit(role,"FIXTURE_INDEX_READ")
+        return result
     def fixture(self,head,role):
         row=self.db.execute("SELECT body FROM fixtures WHERE head=?",(head,)).fetchone()
         if not row:

@@ -107,7 +107,7 @@ Verify exported fixture: `python -m marketsentinel.verify_export investigation.j
 
 ## 09 · Engineering evidence & scope
 
-[CI runs](https://github.com/SatenderKumar3024/marketsentinel-ai-surveillance/actions/workflows/ci.yml) execute regression tests, JavaScript checks, replay generation and measured benchmarks. [Benchmark protocol](docs/benchmark.md) explains latency and throughput boundaries. The [capability matrix](docs/capabilities.md) distinguishes implemented features from production-scale exclusions. Experimental targets are not guaranteed.
+[CI runs](https://github.com/SatenderKumar3024/marketsentinel-ai-surveillance/actions/workflows/ci.yml) execute regression tests, JavaScript checks, real loopback authorization and persistence tests, replay generation and measured benchmarks. Pages verifies the publicly served release identity against the deployed commit. [Benchmark protocol](docs/benchmark.md) explains latency and throughput boundaries. The [capability matrix](docs/capabilities.md) distinguishes implemented features from production-scale exclusions. Experimental targets are not guaranteed.
 
 **Author: Satender Kumar** · Cybersecurity × AI × Quantitative Trading
 
