@@ -112,3 +112,9 @@ Verify exported fixture: `python -m marketsentinel.verify_export investigation.j
 **Author: Satender Kumar** · Cybersecurity × AI × Quantitative Trading
 
 If this project is useful, star the repository or contribute reproducible improvements.
+
+## Independent audit evidence and roadmap
+
+Historical verified release: `4fc052ed7c2efb60aa88ad863cc9ccb4beb21105`. The audit recalculated the hybrid detector on 3,840 synthetic held-out observations: recall 85.00%, precision 79.84%, AP 0.8894, F1 0.8234. The standalone historical 1,000-event benchmark took 0.951707629 s (approximately 1,051 events/s), below the 10,000 events/s research target. The 1.10 ms reported p99 is synthetic core-path latency, not end-to-end live market latency. All 24 fixture checkpoint chains were independently checked against included laboratory keys, not independent external identities. These historical results are not guarantees for new builds. [Current public release](https://satenderkumar3024.github.io/marketsentinel-ai-surveillance/release.json) · [Chromium workflow and screenshots](.github/workflows/visual.yml) · [Local token configuration](docs/local-casebook.md).
+
+Roadmap: improve throughput and model generalization on authorized representative data, maintain browser evidence for every release, and independently anchor evidence. Do not connect the laboratory to a live exchange or use it as proof of misconduct.
